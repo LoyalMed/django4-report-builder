@@ -28,6 +28,7 @@ from .utils import (
     get_direct_fields_from_model,
     get_model_from_path_string,
     get_custom_fields_from_model,
+    localize_datetime,
 )
 
 
@@ -473,7 +474,7 @@ class DataExportMixin(object):
         final_list = []
 
         for row in values_and_properties_list:
-            row = list(row)
+            row = [localize_datetime(value) for value in row]
 
             for position, choice_list in choice_lists.items():
                 try:

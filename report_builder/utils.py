@@ -4,6 +4,7 @@ from numbers import Number
 from django.contrib.contenttypes.models import ContentType
 from django.core.exceptions import FieldDoesNotExist
 from django.conf import settings
+from django.utils import timezone
 import copy
 import datetime
 import inspect
@@ -93,6 +94,12 @@ def increment_total(display_field, data_row):
         display_field.total_count += Decimal(str(val))
     elif val:
         display_field.total_count += Decimal(1)
+
+
+def localize_datetime(value):
+    if isinstance(value, datetime.datetime) and timezone.is_aware(value):
+        return timezone.localtime(value)
+    return value
 
 
 def formatter(value, style):

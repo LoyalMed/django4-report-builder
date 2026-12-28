@@ -9,7 +9,8 @@ from django.db import models
 from django.db.models import Avg, Min, Max, Count, Sum, F
 from report_builder.unique_slugify import unique_slugify
 from .utils import (
-    get_model_from_path_string, sort_data, increment_total, formatter)
+    get_model_from_path_string, sort_data, increment_total, formatter,
+    localize_datetime)
 from .mixins import generate_filename, DataExportMixin
 from .email import email_report
 from dateutil import parser
@@ -234,7 +235,7 @@ class Report(models.Model):
                         row_data.append(row[field + '__max'])
                 for total in display_totals:
                     increment_total(total, row_data)
-                data_list.append(row_data)
+                data_list.append([localize_datetime(value) for value in row_data])
         else:
             values_list = list(queryset.values_list(*display_field_paths))
 
@@ -263,6 +264,7 @@ class Report(models.Model):
                     if add_row is True:
                         for total in display_totals:
                             increment_total(total, data_row)
+                        data_row = [localize_datetime(value) for value in data_row]
                         # Replace choice data with display choice string
                         for position, choice_list in choice_lists.items():
                             try:
